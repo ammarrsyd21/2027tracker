@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Target 2027</title>
+<meta name="theme-color" content="#14594a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#18231f;--mute:#5d6b65;--line:#dde4df;--ac:#14594a;--acink:#fff;--soft:#e4efe9;--warn:#a2520b;--warnbg:#fdf0e0}
+@media(prefers-color-scheme:dark){:root{--bg:#101614;--card:#19221f;--ink:#e8efeb;--mute:#9cada5;--line:#2b3733;--ac:#5cc4a6;--acink:#08241c;--soft:#203a32;--warn:#f2b36b;--warnbg:#3a2a16}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0 2px}h2{font-size:1rem;margin:0 0 8px}
+.mute{color:var(--mute);font-size:.86rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:.9rem}
+.row{display:flex;align-items:center;gap:10px}.row>.grow{flex:1;min-width:0}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;padding:8px 0;cursor:pointer}
+.item:first-of-type{border-top:0}
+.box{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-weight:700;color:transparent}
+.item[aria-pressed=true] .box{background:var(--ac);border-color:var(--ac);color:var(--acink)}
+button.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer}
+button.pri{background:var(--ac)!important;border-color:var(--ac)!important;color:var(--acink)!important}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-width:0;min-height:42px}
+label{display:block;font-size:.86rem;color:var(--mute);margin:8px 0 4px}
+.bar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.8rem}
+.day{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;border:1px solid var(--line)}
+.d1{background:var(--soft)}.d2{background:var(--ac);color:var(--acink);border-color:var(--ac)}.du{border-style:dashed;border-color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;text-align:center}td,th{padding:6px 2px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chips button{text-align:left;font-size:.88rem;padding:7px 9px}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{font:inherit;background:none;border:0;color:var(--mute);min-height:60px;cursor:pointer}
+nav button[aria-current=page]{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
+summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+"use strict";
+const KEY="target2027";
+const START="2027-01-01", END="2027-12-31", FIRSTWEEK="2027-01-04";
+const BULAN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const SURAH="An-Naba:40,An-Nazi'at:46,'Abasa:42,At-Takwir:29,Al-Infitar:19,Al-Mutaffifin:36,Al-Insyiqaq:25,Al-Buruj:22,At-Tariq:17,Al-A'la:19,Al-Ghasyiyah:26,Al-Fajr:30,Al-Balad:20,Asy-Syams:15,Al-Lail:21,Ad-Duha:11,Asy-Syarh:8,At-Tin:8,Al-'Alaq:19,Al-Qadr:5,Al-Bayyinah:8,Az-Zalzalah:8,Al-'Adiyat:11,Al-Qari'ah:11,At-Takasur:8,Al-'Asr:3,Al-Humazah:9,Al-Fil:5,Quraisy:4,Al-Ma'un:7,Al-Kausar:3,Al-Kafirun:6,An-Nasr:3,Al-Lahab:5,Al-Ikhlas:4,Al-Falaq:5,An-Nas:6"
+ .split(",").map((s,i)=>{const [n,a]=s.split(":");return {no:78+i,n,a:+a}});
+
+const blank=()=>({v:1,days:{},weeks:{},months:{},cash:null,gold:[],hafal:{},toefl:[],
+ career:[{t:"Pilih 1 jalur karier",d:"2027-03-31",ok:false},{t:"Susun rencana skill",d:"2027-04-30",ok:false},{t:"Evaluasi triwulan 1",d:"2027-07-31",ok:false},{t:"Evaluasi triwulan 2",d:"2027-10-31",ok:false},{t:"Keputusan final karier",d:"2027-12-15",ok:false}],
+ fitrah:{d:"2027-03-09",ok:false},qurban:{d:"2027-05-16",ok:false},backup:null});
+let S=blank(), saveOk=true;
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){saveOk=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}}
+
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dt=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d,12)};
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date());
+const monday=s=>add(s,-((dt(s).getDay()+6)%7));
+const nice=s=>{const d=dt(s);return d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const money=s=>{const x=String(s).replace(/\D/g,"");return x?+x:null};
+const dec=s=>parseFloat(String(s).replace(",","."));
+const pct=(a,b)=>b>0?Math.min(100,a/b*100):0;
+const bar=(a,b)=>`<div class="bar"><i style="width:${pct(a,b)}%"></i></div>`;
+const day=k=>S.days[k]||{};
+const month=k=>S.months[k]||(S.months[k]={});
+
+let tab="today", sel=today(), calM=Math.max(0,today()<START?0:today()>END?11:dt(today()).getMonth()), followToday=true;
+
+function week(mon){
+  const t=today(); let st=0,ae=0,skip=0,uz=0,q=0,tj=0;
+  for(let i=0;i<7;i++){const k=add(mon,i),d=day(k);
+    st+=d.strength?1:0;ae+=d.aerobic?1:0;uz+=d.uzur?1:0;q+=d.quran?1:0;tj+=d.tahajud?1:0;
+    if(k<t&&!d.tahajud&&!d.uzur&&(k>=START||mon<FIRSTWEEK&&t<START))skip++;}
+  return {st,ae,skip,uz,q,tj,z:!!(S.weeks[mon]&&S.weeks[mon].zakat)};
+}
+function streak(){
+  let k=today(),n=0; if(!day(k).quran)k=add(k,-1);
+  for(let i=0;i<800;i++,k=add(k,-1)){const d=day(k);if(d.quran)n++;else if(!d.uzur)break;}
+  return n;
+}
+const hafalList=()=>SURAH.filter(s=>S.hafal[s.no]);
+
+function check(on,title,sub,act){
+  return `<button class="item" aria-pressed="${!!on}" data-a="${act}"><span class="box">✓</span><span class="grow"><div>${title}</div><div class="mute">${sub}</div></span></button>`;
+}
+function moneyRow(label,id,val,act,hint){
+  return `<label for="${id}">${label}</label><div class="row"><input id="${id}" inputmode="numeric" placeholder="${hint}" value="${val!=null?val.toLocaleString("id-ID"):""}"><button class="btn" data-a="${act}">Simpan</button></div>`;
+}
+
+function vToday(){
+  const d=day(sel),mon=monday(sel),w=week(mon),mk=sel.slice(0,7),m=S.months[mk]||{},t=today();
+  let h=`<div class="row"><button class="btn" data-a="prev" aria-label="Hari sebelumnya">‹</button><div class="grow" style="text-align:center"><h1>${HARI[dt(sel).getDay()]}</h1><div class="mute">${nice(sel)}${sel===t?" · hari ini":""}</div></div><button class="btn" data-a="next" aria-label="Hari berikutnya" ${sel>=t?"disabled":""}>›</button></div>`;
+  if(sel<START)h+=`<div class="note">Mode coba. Rekap mulai dihitung 1 Januari 2027. Saldo cash sudah bisa diisi di tab Target.</div>`;
+  if(!saveOk)h+=`<div class="note">Data tidak bisa disimpan di browser ini. Buka lewat Chrome biasa, bukan mode samaran.</div>`;
+  for(const [key,name] of [["fitrah","Zakat fitrah"],["qurban","Qurban"]]){
+    const g=S[key],left=Math.round((dt(g.d)-dt(t))/864e5);
+    if(!g.ok&&left<=45)h+=`<div class="note">${name}: ${left>=0?left+" hari lagi (batas "+nice(g.d)+")":"sudah lewat batas "+nice(g.d)}</div>`;
+  }
+  const n=Object.keys(S.days).length+(S.cash!=null?1:0);
+  if(n>3&&(!S.backup||(dt(t)-dt(S.backup))/864e5>=14))h+=`<div class="note">Sudah waktunya backup. Buka tab Atur.</div>`;
+  h+=`<section class="card"><h2>Ibadah harian</h2>${check(d.quran,"Baca Quran","Beruntun "+streak()+" hari","d:quran")}${check(d.tahajud,"Tahajud",`Minggu ini bolong ${w.skip} dari jatah 2${w.skip>2?" (lewat batas)":""}`,"d:tahajud")}${check(d.uzur,"Mode uzur","Sakit, safar, atau haid: tidak dihitung bolong","d:uzur")}</section>`;
+  const hl=hafalList();
+  if(hl.length){const s=hl[Math.abs(Math.round(dt(sel)/864e5))%hl.length];h+=`<div class="card"><h2>Murajaah hari ini</h2>QS ${s.no} ${esc(s.n)} <span class="mute">(${s.a} ayat)</span></div>`}
+  h+=`<section class="card"><h2>Olahraga</h2>${check(d.strength,"Strength",`Minggu ini ${w.st}/3`,"d:strength")}${check(d.aerobic,"Aerobik",`Minggu ini ${w.ae}/2`,"d:aerobic")}</section>`;
+  const z=S.weeks[mon]||{};
+  h+=`<section class="card"><h2>Mingguan</h2>${check(z.zakat,"Zakat mingguan",nice(mon)+" – "+nice(add(mon,6)),"zakat")}</section>`;
+  h+=`<section class="card"><h2>Bulanan · ${BULAN[+mk.slice(5)-1]} ${mk.slice(0,4)}</h2>
+  <label for="book">Buku bulan ini</label><div class="row"><input id="book" placeholder="Judul buku" value="${esc(m.book||"")}"><button class="btn" data-a="book">Simpan</button></div>
+  ${check(m.read,"Buku selesai dibaca",esc(m.book||"Judul belum diisi"),"m:read")}
+  ${check(m.mamake,"Transfer ke Mamake",m.mamakeRp?rp(m.mamakeRp):"Nominal boleh diisi di bawah","m:mamake")}
+  ${moneyRow("Nominal transfer (opsional)","mamake",m.mamakeRp,"mamakeRp","contoh 500.000")}
+  ${moneyRow("Setoran RDPU bulan ini (min. Rp1.000.000)","rdpu",m.rdpu,"rdpu","contoh 1.000.000")}
+  <div class="mute">${m.rdpu>=1e6?"✓ Target setoran tercapai":"Kurang "+rp(1e6-(m.rdpu||0))}</div></section>`;
+  return h;
+}
+
+function weeksDone(){
+  const r={st:[0,0],ae:[0,0],tj:[0,0],z:[0,0]},cur=monday(today());
+  for(let mon=FIRSTWEEK;mon<=cur&&mon<=END;mon=add(mon,7)){
+    const w=week(mon),running=mon===cur;
+    const rest=w.uz>=4;
+    const put=(k,ok,skipRest)=>{if(ok){r[k][0]++;r[k][1]++}else if(!running&&!(skipRest&&rest))r[k][1]++};
+    put("st",w.st>=3,true);put("ae",w.ae>=2,true);put("z",w.z,false);
+    if(!running){r.tj[1]++;if(w.skip<=2)r.tj[0]++}
+  }
+  return r;
+}
+function vRecap(){
+  const t=today(),last=t>END?END:t;let q=0,el=0;
+  for(let k=START;k<=last;k=add(k,1)){const d=day(k);if(d.quran){q++;el++}else if(!d.uzur&&k<t)el++}
+  const w=weeksDone();
+  const line=(n,a,b,u)=>`<div style="margin-top:10px"><div class="row"><span class="grow">${n}</span><b>${a}/${b}</b><span class="mute">${u}</span></div>${bar(a,b)}</div>`;
+  let h=`<h1>Rekap 2027</h1><div class="mute">Minggu dihitung Senin–Minggu, mulai 4 Januari.</div>
+  <section class="card"><h2>Konsistensi</h2>${line("Quran",q,el,"hari")}${line("Tahajud",w.tj[0],w.tj[1],"minggu")}${line("Strength",w.st[0],w.st[1],"minggu")}${line("Aerobik",w.ae[0],w.ae[1],"minggu")}${line("Zakat",w.z[0],w.z[1],"minggu")}</section>`;
+  const first=dt("2027-"+String(calM+1).padStart(2,"0")+"-01"),len=new Date(2027,calM+1,0).getDate();
+  let cells=["Sn","Sl","Rb","Km","Jm","Sb","Mg"].map(x=>`<div class="mute">${x}</div>`).join("")+"<div></div>".repeat((first.getDay()+6)%7);
+  for(let i=1;i<=len;i++){const d=day(add(iso(first),i-1)),n=(d.quran?1:0)+(d.tahajud?1:0);cells+=`<div class="day ${n?"d"+n:""} ${d.uzur?"du":""}">${i}</div>`}
+  h+=`<section class="card"><div class="row"><button class="btn" data-a="mprev" aria-label="Bulan sebelumnya">‹</button><h2 class="grow" style="text-align:center;margin:0">${BULAN[calM]} 2027</h2><button class="btn" data-a="mnext" aria-label="Bulan berikutnya">›</button></div><div class="grid" style="margin-top:10px">${cells}</div><div class="mute" style="margin-top:8px">Muda: Quran atau tahajud. Tua: keduanya. Garis putus: uzur.</div></section>`;
+  h+=`<section class="card"><h2>Bulanan</h2><table><tr><th>Bulan</th><th>Buku</th><th>Mamake</th><th>RDPU</th></tr>${BULAN.map((b,i)=>{const m=S.months["2027-"+String(i+1).padStart(2,"0")]||{};return `<tr><td>${b}</td><td>${m.read?"✓":"·"}</td><td>${m.mamake?"✓":"·"}</td><td>${m.rdpu>=1e6?"✓":m.rdpu?"kurang":"·"}</td></tr>`}).join("")}</table></section>`;
+  return h;
+}
+
+function vGoals(){
+  const t=today(),cash=S.cash;
+  const monthsLeft=t<START?12:t>END?1:12-dt(t).getMonth();
+  const gram=Math.round(S.gold.reduce((a,g)=>a+g.g,0)*1000)/1000;
+  const rdpu=Object.entries(S.months).reduce((a,[k,m])=>a+(k.startsWith("2027")?m.rdpu||0:0),0);
+  const hl=hafalList(),ayat=hl.reduce((a,s)=>a+s.a,0);
+  let h=`<h1>Target 2027</h1>`;
+  h+=`<section class="card"><h2>Cash Rp35.000.000</h2>${cash==null?`<div class="mute">Isi saldo cash yang sudah ada.</div>`:`<b>${rp(cash)}</b>${bar(cash,35e6)}<div class="mute">${cash>=35e6?"✓ Target tercapai":"Kurang "+rp(35e6-cash)+" · sekitar "+rp((35e6-cash)/monthsLeft)+" per bulan"}</div>`}${moneyRow("Saldo cash sekarang (tidak termasuk RDPU)","cash",cash,"cash","contoh 10.000.000")}</section>`;
+  h+=`<section class="card"><h2>Emas 15 gram</h2><b>${gram.toLocaleString("id-ID")} g</b>${bar(gram,15)}<div class="mute">${gram>=15?"✓ Target tercapai":"Kurang "+(15-gram).toLocaleString("id-ID",{maximumFractionDigits:3})+" g"}</div><label for="gold">Tambah emas (gram)</label><div class="row"><input id="gold" inputmode="decimal" placeholder="contoh 1"><button class="btn" data-a="gold">Tambah</button></div>${S.gold.map((g,i)=>`<div class="row" style="margin-top:6px"><span class="grow">${nice(g.d)} · ${g.g.toLocaleString("id-ID")} g</span><button class="btn" data-a="delgold:${i}">Hapus</button></div>`).join("")}</section>`;
+  h+=`<section class="card"><h2>Setoran RDPU 2027</h2><b>${rp(rdpu)}</b>${bar(rdpu,12e6)}<div class="mute">Minimal Rp12.000.000 setahun. Isi per bulan di tab Hari Ini.</div></section>`;
+  h+=`<section class="card"><h2>Hafalan Juz 30</h2><b>${hl.length}/37 surah</b> <span class="mute">${ayat}/564 ayat</span>${bar(ayat,564)}<details ${openJuz?"open":""} id="juz"><summary>Daftar surah</summary><div class="chips" style="margin-top:8px">${SURAH.map(s=>`<button class="btn ${S.hafal[s.no]?"pri":""}" aria-pressed="${!!S.hafal[s.no]}" data-a="surah:${s.no}">${s.no}. ${esc(s.n)}</button>`).join("")}</div></details></section>`;
+  h+=`<section class="card"><h2>Karier</h2>${S.career.map((c,i)=>check(c.ok,esc(c.t),"Batas "+nice(c.d),"career:"+i)+`<div class="row"><input id="c${i}" value="${esc(c.t)}" aria-label="Nama langkah ${i+1}"><button class="btn" data-a="rename:${i}">Ubah</button></div>`).join("")}</section>`;
+  const okT=S.toefl.some(x=>x.type==="ITP"?x.s>=600:x.s>=5);
+  h+=`<section class="card"><h2>TOEFL ITP 600 / iBT band 5</h2><div class="mute">${okT?"✓ Target tercapai":"Catat skor simulasi atau tes resmi."}</div><div class="row" style="margin-top:8px"><select id="ttype" aria-label="Jenis tes"><option value="ITP">ITP</option><option value="iBT">iBT (1–6)</option></select><input id="tscore" inputmode="decimal" placeholder="Skor" aria-label="Skor"><button class="btn" data-a="toefl">Tambah</button></div>${S.toefl.map((x,i)=>`<div class="row" style="margin-top:6px"><span class="grow">${nice(x.d)} · ${x.type} <b>${x.s}</b></span><button class="btn" data-a="deltoefl:${i}">Hapus</button></div>`).join("")}</section>`;
+  h+=`<section class="card"><h2>Ibadah tahunan</h2>${["fitrah","qurban"].map(k=>check(S[k].ok,k==="fitrah"?"Zakat fitrah bayar sendiri":"Qurban 1 kambing atau setara","Batas "+nice(S[k].d),"once:"+k)+`<input type="date" id="date-${k}" data-date="${k}" value="${S[k].d}" aria-label="Ubah batas ${k}">`).join("")}<div class="mute" style="margin-top:8px">Tanggal awal hanya perkiraan. Sesuaikan setelah ada penetapan resmi.</div></section>`;
+  return h;
+}
+
+function vSettings(){
+  return `<h1>Atur</h1><section class="card"><h2>Backup</h2><div class="mute">Data hanya ada di HP ini. Simpan file backup ke Google Drive secara rutin.${S.backup?" Backup terakhir: "+nice(S.backup)+".":""}</div><p><button class="btn pri" data-a="export">Unduh backup</button></p><label for="imp">Pulihkan dari file backup</label><input type="file" id="imp" accept=".json,application/json"></section>
+  <section class="card"><h2>Hapus data</h2><div class="mute">Misalnya setelah selesai mencoba. Ketik HAPUS dulu.</div><div class="row" style="margin-top:8px"><input id="wipe" aria-label="Ketik HAPUS"><button class="btn" data-a="wipe">Hapus semua</button></div></section>`;
+}
+
+let openJuz=false;
+function render(){
+  const j=document.getElementById("juz");if(j)openJuz=j.open;
+  document.getElementById("app").innerHTML={today:vToday,recap:vRecap,goals:vGoals,set:vSettings}[tab]();
+  document.getElementById("nav").innerHTML=[["today","Hari Ini"],["recap","Rekap"],["goals","Target"],["set","Atur"]].map(([k,n])=>`<button data-a="tab:${k}" ${tab===k?'aria-current="page"':""}>${n}</button>`).join("");
+}
+const val=id=>document.getElementById(id).value.trim();
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const [a,x]=b.dataset.a.split(":"),mk=sel.slice(0,7);
+  if(a==="tab"){tab=x;scrollTo(0,0)}
+  else if(a==="prev"){sel=add(sel,-1);followToday=false}
+  else if(a==="next"){if(sel<today())sel=add(sel,1);followToday=sel===today()}
+  else if(a==="mprev")calM=(calM+11)%12;
+  else if(a==="mnext")calM=(calM+1)%12;
+  else if(a==="d"){const d=S.days[sel]||(S.days[sel]={});d[x]=!d[x]}
+  else if(a==="zakat"){const k=monday(sel),w=S.weeks[k]||(S.weeks[k]={});w.zakat=!w.zakat}
+  else if(a==="m"){month(mk)[x]=!month(mk)[x]}
+  else if(a==="book")month(mk).book=val("book");
+  else if(a==="mamakeRp")month(mk).mamakeRp=money(val("mamake"));
+  else if(a==="rdpu")month(mk).rdpu=money(val("rdpu"));
+  else if(a==="cash")S.cash=money(val("cash"));
+  else if(a==="gold"){const g=dec(val("gold"));if(!(g>0))return alert("Isi angka gram, contoh 0,5");S.gold.push({d:today(),g})}
+  else if(a==="delgold"){if(!confirm("Hapus catatan emas ini?"))return;S.gold.splice(+x,1)}
+  else if(a==="toefl"){const s=dec(val("tscore")),type=val("ttype");if(!(type==="ITP"?s>=310&&s<=677:s>=1&&s<=6))return alert(type==="ITP"?"Skor ITP antara 310 dan 677":"Skor iBT antara 1 dan 6");S.toefl.push({d:today(),type,s})}
+  else if(a==="deltoefl"){if(!confirm("Hapus skor ini?"))return;S.toefl.splice(+x,1)}
+  else if(a==="surah")S.hafal[x]=!S.hafal[x];
+  else if(a==="career")S.career[+x].ok=!S.career[+x].ok;
+  else if(a==="rename"){const v=val("c"+x);if(v)S.career[+x].t=v}
+  else if(a==="once")S[x].ok=!S[x].ok;
+  else if(a==="export"){
+    S.backup=today();save();
+    const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));
+    const l=document.createElement("a");l.href=u;l.download="backup-target2027-"+today()+".json";l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
+  }
+  else if(a==="wipe"){if(val("wipe")!=="HAPUS")return alert("Ketik HAPUS (huruf besar) dulu.");S=blank();tab="today"}
+  save();render();
+});
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.dataset.date&&el.value){S[el.dataset.date].d=el.value;save();render()}
+  if(el.id==="imp"&&el.files[0])el.files[0].text().then(t=>{
+    const o=JSON.parse(t);
+    if(!o||o.v!==1||typeof o.days!=="object")throw 0;
+    if(!confirm("Ganti semua data dengan isi backup ini?"))return;
+    S=Object.assign(blank(),o);save();tab="today";render();
+  }).catch(()=>alert("File ini bukan backup yang valid."));
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&followToday&&sel!==today()){sel=today();render()}});
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script>
+</body>
+</html>
